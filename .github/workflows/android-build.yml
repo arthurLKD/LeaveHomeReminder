@@ -36,8 +36,25 @@ jobs:
         timeout-minutes: 5
         run: |
           set -euo pipefail
-          command -v sdkmanager
-          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+          SDK_ROOT="$RUNNER_TEMP/android-sdk"
+          TOOLS_ZIP="$RUNNER_TEMP/android-commandline-tools.zip"
+          # Google repository2-3.xml: cmdline-tools 24.0, Linux archive 17093898.
+          curl --fail --location --retry 2 --max-time 180 \
+            'https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip' -o "$TOOLS_ZIP"
+          echo '004febf4fc1c08a429c3a8bb9811ce5b48c69652  '"$TOOLS_ZIP" | sha1sum --check --status
+          test "$(stat -c %s "$TOOLS_ZIP")" = '172115615'
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+          unzip -q "$TOOLS_ZIP" -d "$SDK_ROOT/cmdline-tools"
+          mv "$SDK_ROOT/cmdline-tools/cmdline-tools" "$SDK_ROOT/cmdline-tools/24.0"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/24.0/bin/sdkmanager"
+          test -x "$SDKMANAGER"
+          python3 -c 'print("y\n" * 100)' > "$RUNNER_TEMP/android-license-answers"
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses < "$RUNNER_TEMP/android-license-answers" > "$RUNNER_TEMP/android-licenses.log"
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" 'platforms;android-36' 'build-tools;36.0.0' 'platform-tools'
+          test -x "$SDK_ROOT/build-tools/36.0.0/aapt"
+          test -x "$SDK_ROOT/build-tools/36.0.0/apksigner"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
       - name: Validate source and branding
         run: |
           set -euo pipefail

@@ -6,7 +6,9 @@
 
 入口：`.github/workflows/android-build.yml`。推送 `release/**` 分支触发一次构建；main、tag、合并 PR 不再次构建，避免重复消耗 CI。`workflow_dispatch` 只作必要的手动恢复，不与同次 push 同时触发。
 
-Ubuntu 24.04 runner 使用 JDK 17、Wrapper Gradle 9.1.0、SDK 36、Build Tools 36.0.0：
+Ubuntu 24.04 runner 使用 JDK 17、Wrapper Gradle 9.1.0、SDK 36、Build Tools 36.0.0。SDK 由工作流显式安装：从 Google 固定下载 cmdline-tools 24.0（archive 17093898），校验官方 SHA-1 与大小，安装到 runner 临时目录并导出 ANDROID_HOME / ANDROID_SDK_ROOT，不假设 runner 的 PATH 预置 sdkmanager。
+
+首轮 CI 在 `command -v sdkmanager` 处退出，未进入构建；工作流已按此方式修复。后续仍坚持每次提交只触发一次 run：
 
 1. 源码 17 项门禁、品牌与版本校验。
 2. `:app:testDebugUnitTest :app:assembleDebug :app:lintDebug`；无需仿真器/NDK。
