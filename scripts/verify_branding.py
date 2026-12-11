@@ -35,8 +35,7 @@ def check_source():
             for tag in ('background', 'foreground'):
                 ref = xml.find(tag).get(ANDROID+'drawable')
                 assert (res/'drawable'/f'{ref.split("/")[1]}.xml').is_file(), ref
-            if version == 'v33':
-                assert xml.find('monochrome').get(ANDROID+'drawable') == '@drawable/ic_launcher_monochrome'
+            assert xml.find('monochrome').get(ANDROID+'drawable') == '@drawable/ic_launcher_monochrome'
     print('PASS: source name, versionCode=2, versionName=0.1.1, shared titles, icons')
 
 

@@ -68,7 +68,7 @@ def generate():
 ''')
     for version in ('v26','v33'):
         for filename in ('ic_launcher.xml','ic_launcher_round.xml'):
-            mono='\n    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />' if version=='v33' else ''
+            mono='\n    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />'
             write(RES/f'mipmap-anydpi-{version}'/filename, f'''<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="{ANDROID}">
     <background android:drawable="@drawable/ic_launcher_background" />
@@ -108,7 +108,7 @@ def check():
             im=Image.open(RES/f'mipmap-{density}/ic_launcher{suffix}.webp')
             assert im.size==(size,size) and im.mode=='RGBA', (density,size,im.size,im.mode)
             assert im.getpixel((0,0))[3]==0
-    for p in RES.glob('mipmap-anydpi-v33/ic_launcher*.xml'):
+    for p in RES.glob('mipmap-anydpi-v*/ic_launcher*.xml'):
         assert ET.parse(p).find('monochrome').get(f'{{{ANDROID}}}drawable')=='@drawable/ic_launcher_monochrome'
     print('PASS: XML, 10 legacy dimensions/alpha, adaptive/monochrome references')
 

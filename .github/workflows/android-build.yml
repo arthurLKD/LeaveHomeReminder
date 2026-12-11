@@ -79,7 +79,11 @@ jobs:
               root = E.parse(p).getroot()
               actual[root.get('name', '').split('.')[-1]] = len(root.findall('testcase'))
           assert actual == expected, f'Required suite/count mismatch: {actual}'
-          print('PASS: both exact suites, 49 executed cases')
+          lint = E.parse('app/build/reports/lint-results-debug.xml').getroot()
+          errors = [i.get('id') for i in lint.findall('issue') if i.get('severity', '').lower() in ('error', 'fatal')]
+          icon_issues = [i.get('id') for i in lint.findall('issue') if i.get('id') == 'MonochromeLauncherIcon']
+          assert not errors and not icon_issues, f'Lint errors/icon warnings: {errors}, {icon_issues}'
+          print('PASS: both exact suites, 49 executed cases; no Lint errors or monochrome warnings')
           PY
           python3 scripts/verify_apk.py --strict app/build/outputs/apk/debug/app-debug.apk
           python3 scripts/verify_branding.py --apk app/build/outputs/apk/debug/app-debug.apk --build-tools "$ANDROID_HOME/build-tools/36.0.0"

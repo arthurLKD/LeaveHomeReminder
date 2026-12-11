@@ -9,7 +9,7 @@
 - 可编辑几何源与生成器：`assets/icon/generate.py`，统一生成 SVG、Android VectorDrawable 和 WebP，避免两套几何漂移。
 - `assets/icon/lingxing.svg`：108×108 画布；前景保持在中心安全区。
 - `drawable/ic_launcher_background.xml` / `ic_launcher_foreground.xml`：自适应图标背景与前景。
-- `mipmap-anydpi-v26/`：Android 8.0+ 自适应图标；`mipmap-anydpi-v33/` 增加独立 monochrome 层。
+- `mipmap-anydpi-v26/` 与 `mipmap-anydpi-v33/`：均显式声明 foreground / background / monochrome，避免旧资源的 Lint 警告；Android 8.0–12 忽略 monochrome，Android 13+ 使用独立单色层。
 - `mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/`：Android 7.x 的 48/72/96/144/192px 旧式与圆形图标。
 - `drawable/ic_notification.xml`：独立纯白高对比通知图形，保持系统着色可用，不把彩色桌面资源当通知小图标。
 
