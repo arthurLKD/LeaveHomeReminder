@@ -9,7 +9,7 @@ LeaveHomeReminder 自有代码与文档使用根目录 [Apache License 2.0](../L
 | 组成 | 来源/处理 |
 | --- | --- |
 | Compose 主题与工程骨架 | 以 Android Studio 的 Empty Activity (Compose) 模板为起点；有 Android Open Source Project 版权头的文件保留原头与 Apache-2.0 条款 |
-| 启动器图标 | 0.1.0 沿用生成工程的默认 Android 模板素材，不作为本项目专有商标；后续可单独替换 |
+| 启动器图标 | 0.1.0 使用 Android 模板素材；0.1.1 起完整替换为本项目原创“开门出发”图标，Apache-2.0，源文件与复现方式见 [ICON](ICON.md) |
 | Gradle Wrapper | Gradle 项目提供的 wrapper 脚本与 JAR，遵守其 Apache-2.0 条款。本仓库 `gradle-wrapper.jar` 已被替换为官方 v9.1.0 构建（SHA-256 `76805e32…493f3`，与 services.gradle.org 校验值一致），发行 ZIP 同样固定 SHA-256 |
 | Android SDK / Build Tools / Emulator | 外部构建/测试要求，不包含在仓库源码许可中；由开发者通过官方渠道安装并接受相应许可 |
 

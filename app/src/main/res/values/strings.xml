@@ -1,3 +1,4 @@
 <resources>
-    <string name="app_name">离家提醒</string>
+    <string name="app_name">临行</string>
+    <string name="monitor_running">临行正在运行</string>
 </resources>

@@ -42,8 +42,8 @@ object NotificationHelper {
   fun buildServiceNotification(context: Context, status: String): Notification {
     MonitoringAccess.ensureChannels(context)
     return NotificationCompat.Builder(context, MonitoringAccess.CHANNEL_SERVICE)
-      .setSmallIcon(R.drawable.ic_launcher_foreground)
-      .setContentTitle("离家提醒正在运行")
+      .setSmallIcon(R.drawable.ic_notification)
+      .setContentTitle(context.getString(R.string.monitor_running))
       .setContentText(status)
       .setOngoing(true)
       .setSilent(true)
@@ -87,7 +87,7 @@ object NotificationHelper {
       immutableFlags(),
     )
     val builder = NotificationCompat.Builder(context, MonitoringAccess.CHANNEL_REMINDER)
-      .setSmallIcon(R.drawable.ic_launcher_foreground)
+      .setSmallIcon(R.drawable.ic_notification)
       .setContentTitle(PUBLIC_TITLE)
       .setContentText(body)
       .setSubText(PUBLIC_TEXT)
@@ -103,7 +103,7 @@ object NotificationHelper {
       .setDeleteIntent(deleteIntent)
 
     val publicVersion = NotificationCompat.Builder(context, MonitoringAccess.CHANNEL_REMINDER)
-      .setSmallIcon(R.drawable.ic_launcher_foreground)
+      .setSmallIcon(R.drawable.ic_notification)
       .setContentTitle(PUBLIC_TITLE)
       .setContentText(PUBLIC_TEXT)
       .setLocalOnly(true)
