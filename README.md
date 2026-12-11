@@ -1,6 +1,10 @@
-# LeaveHomeReminder
+<img src="assets/icon/preview.png" width="96" alt="Lingxing icon: an open door with a warm arrow" />
+
+# 临行 · Lingxing
 
 **A reminder for the things you would otherwise leave behind.**
+
+Formerly LeaveHomeReminder. Version **0.1.1** introduces a new name and original icon; the package ID and local data remain compatible. [Download the upgrade APK](https://github.com/arthurLKD/LeaveHomeReminder/releases/tag/v0.1.1) · [CI & signing](docs/CI.md) · [Icon sources](docs/ICON.md).
 
 [中文说明](README-zh-CN.md)
 
@@ -34,7 +38,7 @@ The app declares **no `INTERNET` permission** and has no upload endpoint of its 
 
 ## Getting started
 
-1. Install a Debug APK you built yourself. This repository contains no prebuilt key, personal data or production signing configuration, and there is no store release.
+1. Install the upgrade-compatible Debug APK from [GitHub Releases](https://github.com/arthurLKD/LeaveHomeReminder/releases/tag/v0.1.1), or build your own. The temporary-signed Actions APK is an intermediate artifact, not an upgrade package. The repository contains no private key, personal data or production signing configuration; there is no store release.
 2. Create a task and choose weekdays and time windows. No background monitoring runs while no task is enabled.
 3. At home, connect to the Wi‑Fi network you want to bind, tap “set home network”, grant precise location and record both BSSID and position. The app never reads the Wi‑Fi password.
 4. Follow the home screen prompts for background location and notifications and allow the app to run in the background.

@@ -1,6 +1,10 @@
-# 离家提醒 · LeaveHomeReminder
+<img src="assets/icon/preview.png" width="96" alt="临行图标：打开的门和暖黄色出发箭头" />
+
+# 临行 · Lingxing
 
 **离开家时，提醒还没做完的事。**
+
+原名“离家提醒 / LeaveHomeReminder”。**0.1.1** 更新名称和原创图标，保留原包名与本机数据格式。[下载可覆盖旧版的 APK](https://github.com/arthurLKD/LeaveHomeReminder/releases/tag/v0.1.1) · [CI 与签名说明](docs/CI.md) · [图标源文件](docs/ICON.md)。
 
 一个 Android 本机待办提醒 App：家庭 Wi‑Fi 接入点变化提供离家线索，位置结果确认后展示离家清单。适合带饭、带物品等日常事项，无需账号或开发者服务器。
 
@@ -32,7 +36,7 @@
 
 ## 开始使用
 
-1. 安装自己构建的 Debug APK。仓库不含预置密钥、个人数据或生产签名配置；暂无应用商店发布。
+1. 从 [GitHub Releases](https://github.com/arthurLKD/LeaveHomeReminder/releases/tag/v0.1.1) 安装同证书签名的 Debug APK，或自行构建。不要使用 Actions 中临时签名的中间包覆盖旧版。仓库不含私钥、个人数据或生产签名配置；暂无应用商店发布。
 2. 新建事项，选择星期及时间窗口。没有启用事项时不运行后台监测。
 3. 在家连接要绑定的家庭 Wi‑Fi，点击“设置家庭网络”，授权精确位置并同时记录 BSSID 与位置。应用不读取 Wi‑Fi 密码。
 4. 按首页提示授予后台位置和通知权限，允许系统后台运行。

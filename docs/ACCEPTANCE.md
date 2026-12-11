@@ -1,5 +1,11 @@
 # 验收范围与验证记录
 
+## 0.1.1 临行：本次验证范围
+
+本次变更为显示名、原创图标和 CI，业务规则与本机数据结构不变。新增 `scripts/verify_branding.py` 检查名称/版本/页面标题与 APK 内实际 adaptive/monochrome 图标；CI 对 49 项 JVM、构建、Lint 和 APK 执行门禁，详见 [CI](CI.md)。最终安装包在受控本机用原证书重新签名，并对比 CI APK 的全部解压 payload，只有 META-INF 签名条目允许不同。
+
+以下“首版记录”和截图属于 0.1.0，不能视为 0.1.1 仪器/实体手机测试。新版本 CI 链接、结果和最终 APK 哈希以 `v0.1.1` Release 附件 `BUILD_INFO.json`、`SHA256SUMS` 为准；没有成功记录时不视作通过。
+
 包名 `com.openminis.leavehome`；compile/target SDK 36，min SDK 24。构建方法见 [BUILDING](BUILDING.md)。
 
 ## 已执行记录与证据归属

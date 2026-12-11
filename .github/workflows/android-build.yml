@@ -1,0 +1,126 @@
+name: Android CI
+
+on:
+  push:
+    branches: ['release/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Test and build Lingxing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle and cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+      - name: Install fixed Android SDK packages
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          SDK_ROOT="$RUNNER_TEMP/android-sdk"
+          TOOLS_ZIP="$RUNNER_TEMP/android-commandline-tools.zip"
+          # Google repository2-3.xml: cmdline-tools 24.0, Linux archive 17093898.
+          curl --fail --location --retry 2 --max-time 180 \
+            'https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip' -o "$TOOLS_ZIP"
+          echo '004febf4fc1c08a429c3a8bb9811ce5b48c69652  '"$TOOLS_ZIP" | sha1sum --check --status
+          test "$(stat -c %s "$TOOLS_ZIP")" = '172115615'
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+          unzip -q "$TOOLS_ZIP" -d "$SDK_ROOT/cmdline-tools"
+          mv "$SDK_ROOT/cmdline-tools/cmdline-tools" "$SDK_ROOT/cmdline-tools/24.0"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/24.0/bin/sdkmanager"
+          test -x "$SDKMANAGER"
+          python3 -c 'print("y\n" * 100)' > "$RUNNER_TEMP/android-license-answers"
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses < "$RUNNER_TEMP/android-license-answers" > "$RUNNER_TEMP/android-licenses.log"
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" 'platforms;android-36' 'build-tools;36.0.0' 'platform-tools'
+          test -x "$SDK_ROOT/build-tools/36.0.0/aapt"
+          test -x "$SDK_ROOT/build-tools/36.0.0/apksigner"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+      - name: Validate source and branding
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_source.py
+          python3 scripts/verify_branding.py
+          git diff --check
+      - name: Unit tests, Debug APK and Android Lint
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon --console=plain :app:testDebugUnitTest :app:assembleDebug :app:lintDebug --stacktrace
+      - name: Require all 49 JVM tests and verify APK
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_results.py --require TaskRulesTest --require MonitorStateMachineTest app/build/test-results/testDebugUnitTest
+          python3 - <<'PY'
+          import xml.etree.ElementTree as E
+          from pathlib import Path
+          expected = {'TaskRulesTest': 17, 'MonitorStateMachineTest': 32}
+          actual = {}
+          for p in Path('app/build/test-results/testDebugUnitTest').glob('TEST-*.xml'):
+              root = E.parse(p).getroot()
+              actual[root.get('name', '').split('.')[-1]] = len(root.findall('testcase'))
+          assert actual == expected, f'Required suite/count mismatch: {actual}'
+          lint = E.parse('app/build/reports/lint-results-debug.xml').getroot()
+          errors = [i.get('id') for i in lint.findall('issue') if i.get('severity', '').lower() in ('error', 'fatal')]
+          icon_issues = [i.get('id') for i in lint.findall('issue') if i.get('id') == 'MonochromeLauncherIcon']
+          assert not errors and not icon_issues, f'Lint errors/icon warnings: {errors}, {icon_issues}'
+          print('PASS: both exact suites, 49 executed cases; no Lint errors or monochrome warnings')
+          PY
+          python3 scripts/verify_apk.py --strict app/build/outputs/apk/debug/app-debug.apk
+          python3 scripts/verify_branding.py --apk app/build/outputs/apk/debug/app-debug.apk --build-tools "$ANDROID_HOME/build-tools/36.0.0"
+      - name: Package CI intermediate artifact
+        env:
+          BUILD_COMMIT: ${{ github.sha }}
+          BUILD_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/Lingxing-0.1.1-ci-debug.apk
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          data = {'commit': os.environ['BUILD_COMMIT'], 'run_id': os.environ['BUILD_RUN_ID'],
+                  'version': '0.1.1', 'versionCode': 2, 'appName': '临行',
+                  'signing': 'ephemeral CI debug certificate; NOT upgrade-compatible with v0.1.0',
+                  'release': 'maintainer re-signs the CI-built APK locally using the existing certificate'}
+          Path('dist/CI_METADATA.json').write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+          Path('dist/READ_BEFORE_INSTALL.txt').write_text('CI intermediate APK: temporary signing identity. Use the locally re-signed APK from GitHub Releases for upgrades.\n')
+          PY
+          (cd dist && sha256sum Lingxing-0.1.1-ci-debug.apk > SHA256SUMS)
+      - name: Upload APK and provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lingxing-0.1.1-ci-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-${{ github.sha }}
+          path: |
+            app/build/test-results/testDebugUnitTest/
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/reports/lint-results-debug.*
+          if-no-files-found: warn
+          retention-days: 14

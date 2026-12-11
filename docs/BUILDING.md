@@ -1,4 +1,6 @@
-# 离家提醒 · 跨机器构建与验收
+# 临行 · 跨机器构建与验收
+
+0.1.1 的 GitHub CI、同证书重新签名与升级安装流程见 [CI](CI.md)；图标复现见 [ICON](ICON.md)。
 
 本文件面向“在一台新机器上把这个仓库跑起来”的读者。全部命令都在工程根目录执行，
 不依赖任何特定机器、内网或私有脚本。
@@ -166,8 +168,7 @@ python3 scripts/capture_verification.py \
 
 ## 8. 网络与依赖
 
-- **App 本身没有 `INTERNET` 权限**，运行时完全离线；`verify_source.py` 与 `verify_apk.py`
-  都会检查这一点。
+- **App 本身没有 `INTERNET` 权限**，不自行发起网络请求；`verify_source.py` 与 `verify_apk.py` 会检查权限。但 GMS、系统定位与 Wi-Fi 服务可能按各自条款联网，不能理解为整台设备完全离线，详见 [PRIVACY](PRIVACY.md)。
 - **构建时需要网络**：Gradle 发行版、AGP/Kotlin/AndroidX/Compose 依赖、desugaring 库都要从
   Maven Central / Google Maven 下载。首次构建请预留时间与磁盘（Gradle 缓存通常数百 MB）。
 - 依赖版本都固定在 `gradle/libs.versions.toml` 与 wrapper 的 `distributionSha256Sum` 中，

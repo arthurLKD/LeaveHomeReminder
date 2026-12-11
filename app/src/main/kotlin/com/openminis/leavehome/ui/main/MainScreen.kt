@@ -21,6 +21,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.openminis.leavehome.R
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -149,7 +151,7 @@ fun MainScreen() {
   }
 
   Scaffold(
-    topBar = { TopAppBar(title = { Text("离家提醒") }) },
+    topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) },
     floatingActionButton = {
       FloatingActionButton(onClick = { creating = true }, modifier = Modifier) { Text("＋") }
     },
@@ -266,7 +268,7 @@ fun MainScreen() {
       dismissButton = { TextButton(onClick = { setupDialog = false }) { Text("取消") } })
   }
   message?.let { text ->
-    AlertDialog(onDismissRequest = { message = null }, title = { Text("离家提醒") }, text = { Text(text) },
+    AlertDialog(onDismissRequest = { message = null }, title = { Text(stringResource(R.string.app_name)) }, text = { Text(text) },
       confirmButton = { TextButton(onClick = { message = null }) { Text("知道了") } })
   }
 }
