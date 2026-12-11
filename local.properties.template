@@ -1,0 +1,25 @@
+# local.properties —— 本机专属配置模板
+#
+# 用途：告诉 Gradle 本机 Android SDK 装在哪里。此文件不进入版本库
+#       （.gitignore 已排除 local.properties）。
+#
+# 使用方式（任选其一，不要提交真实路径）：
+#
+#   1) Android Studio：用 Android Studio 打开本工程根目录，在
+#      Settings / Preferences → Languages & Frameworks → Android SDK 里选中本机 SDK，
+#      IDE 会自动生成 local.properties。无需手动编辑本文件。
+#
+#   2) 命令行：设置环境变量即可，不必创建 local.properties
+#          export ANDROID_HOME="$HOME/Android/Sdk"
+#          # 或 export ANDROID_SDK_ROOT="$HOME/Android/Sdk"
+#
+#   3) 确实需要文件时：把它复制成 local.properties，再把下面这行取消注释并改成
+#      你自己机器上的 SDK 路径（macOS 常见 ~/Library/Android/sdk，
+#      Linux 常见 ~/Android/Sdk，Windows 常见 C:\\Users\\<你>\\AppData\\Local\\Android\\Sdk）。
+#      门禁脚本只按文本读取这一个键，不会执行本文件里的任何内容。
+#
+# sdk.dir=/absolute/path/to/your/android-sdk
+#
+# 注意：
+#   * 本模板故意不含任何真实机器路径，复制后不改也能被环境变量方案覆盖。
+#   * 需要 build-tools;36.0.0 与 platforms;android-36，安装方法见 docs/BUILDING.md。

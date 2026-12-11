@@ -1,0 +1,18 @@
+LeaveHomeReminder
+Copyright 2026 LeaveHomeReminder contributors
+
+This project includes code generated from the Android Studio Empty Activity
+(Compose) template. Files that carry Android Open Source Project copyright
+notices retain those notices and their Apache License 2.0 terms.
+
+The Gradle Wrapper is distributed by the Gradle project under the Apache
+License 2.0. The build downloads Android, AndroidX, Kotlin and other libraries
+from their declared repositories; those components retain their own licenses.
+
+Google Play services and the Android SDK are external requirements, not
+relicensed as part of this project's Apache License 2.0 grant. Android and
+Google Play are trademarks of their respective owners. This project is not
+affiliated with or endorsed by Google, the Android Open Source Project, or
+OpenMinis.
+
+See docs/THIRD_PARTY_NOTICES.md for scope and attribution notes.
